@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ASSETS } from '../shared/assets';
 import { SessionService } from '../shared/session.service';
-import { VIDEOS, BLOGS } from '../shared/content.data';
+import { VIDEOS, BLOGS, EVENTS } from '../shared/content.data';
 
 @Component({
   selector: 'app-inicio',
@@ -80,13 +80,12 @@ import { VIDEOS, BLOGS } from '../shared/content.data';
       </div>
     </section>
 
-    <section class="next-event" [style.background-image]="'url(' + a.eventoPrincipal + ')'">
+    <section class="next-event" [style.background-image]="'url(' + featuredEvent.image + ')'">
       <div class="event-shade"></div>
       <div>
         <h2>PRÓXIMO EVENTO</h2>
         <p>
-          No te pierdas nuestra próxima conferencia presencial. Un espacio diseñado para desafiarte, 
-          inspirarte y rodearte de personas que buscan el éxito.
+          {{featuredEvent.description}}
         </p>
         <button class="primary" (click)="ticket = true">COMPRAR ENTRADAS</button>
       </div>
@@ -145,8 +144,8 @@ import { VIDEOS, BLOGS } from '../shared/content.data';
           @if(!ticketSuccess){
             <span class="material-icons big">confirmation_number</span>
             <h2>Compra de entrada</h2>
-            <p>Conferencia “El Poder de la Disciplina” · Sábado 15 de Julio · 16:00</p>
-            <div class="ticket-total"><span>Total</span><strong>Bs 80</strong></div>
+            <p>{{featuredEvent.title}} · {{featuredEvent.date}} · {{featuredEvent.time}}</p>
+            <div class="ticket-total"><span>Total</span><strong>Bs {{featuredEvent.price}}</strong></div>
             <button class="primary" (click)="buy()">CONFIRMAR COMPRA</button>
             <button class="linkbtn" (click)="closeTicket()">Cerrar</button>
           } @else {
@@ -167,6 +166,7 @@ export class InicioComponent {
   ticketSuccess = false;
   featuredVideos = VIDEOS.slice(0, 3);
   featuredBlogs = BLOGS.slice(0, 3);
+  get featuredEvent(){ return EVENTS.find(x=>x.featured) || EVENTS[0]; }
 
   constructor(
     private r: Router,
@@ -182,7 +182,7 @@ export class InicioComponent {
   }
 
   buy(): void {
-    this.s.purchaseTicket();
+    this.s.purchaseTicket(this.featuredEvent.price,'Entrada - '+this.featuredEvent.title);
     this.ticketSuccess = true;
   }
 

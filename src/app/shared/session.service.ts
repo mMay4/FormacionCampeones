@@ -1,9 +1,16 @@
 import { Injectable } from '@angular/core';
 
-export interface DemoUser {
+export type UserRole='user'|'admin';
+
+export interface AppUser {
   name: string;
   email: string;
   plan: 'Campeón' | 'Campeón en Ascenso';
+  role?:UserRole;
+}
+
+export interface UserRecord extends AppUser {
+  createdAt:string;
 }
 
 export interface PaymentRecord {
@@ -12,6 +19,7 @@ export interface PaymentRecord {
   amount: number;
   method: 'Tarjeta' | 'QR';
   concept: string;
+  email?:string;
 }
 
 export type SavedContentType = 'video' | 'transmission' | 'blog';
@@ -26,16 +34,26 @@ export interface SavedContentRecord {
 export class SessionService {
   private readonly key='fdc_user';
   private readonly profileKey='fdc_profile';
+  private readonly usersKey='fdc_users';
   private readonly ticket='fdc_ticket';
   private readonly paymentsKey='fdc_payments';
   private readonly communityKey='fdc_community';
   private readonly savedKey='fdc_saved';
   private notice='';
 
-  get user():DemoUser|null {
+  readonly adminEmail='admin@formaciondecampeones.com';
+  readonly adminPassword='Admin123';
+
+  get user():AppUser|null {
     const raw=localStorage.getItem(this.key);
     if(!raw) return null;
-    try { return JSON.parse(raw) as DemoUser; } catch { return null; }
+    try { return JSON.parse(raw) as AppUser; } catch { return null; }
+  }
+
+  get users():UserRecord[] {
+    const raw=localStorage.getItem(this.usersKey);
+    if(!raw) return [];
+    try { return JSON.parse(raw) as UserRecord[]; } catch { return []; }
   }
 
   get payments():PaymentRecord[] {
@@ -51,36 +69,68 @@ export class SessionService {
   }
 
   get isSubscriber():boolean { return this.user?.plan==='Campeón en Ascenso'; }
+  get isAdmin():boolean { return this.user?.role==='admin'; }
   get isCommunityMember():boolean { return localStorage.getItem(this.communityKey)==='joined'; }
 
   register(name:string,email:string):void {
-    const user:DemoUser={name:name||'Campeón',email,plan:'Campeón'};
+    const user:AppUser={name:name||'Campeón',email,plan:'Campeón',role:'user'};
     this.persistUser(user);
+    this.upsertUserRecord(user);
     this.setNotice('Cuenta creada e inicio de sesión confirmado.');
   }
 
-  login(email:string):void {
+  login(email:string,password=''): 'admin'|'user'|'error' {
+    const normalized=email.trim().toLowerCase();
+    if(normalized===this.adminEmail){
+      if(password!==this.adminPassword) return 'error';
+      const admin:AppUser={name:'Administrador',email:this.adminEmail,plan:'Campeón en Ascenso',role:'admin'};
+      this.persistUser(admin);
+      this.setNotice('Inicio de sesión confirmado.');
+      return 'admin';
+    }
+
+    const existing=this.users.find(x=>x.email.toLowerCase()===normalized);
     const profile=this.profile;
-    const u:DemoUser=profile && profile.email===email
-      ? profile
-      : {name:profile?.name||'Campeón',email,plan:profile?.plan||'Campeón'};
-    this.persistUser(u);
+    const user:AppUser=existing
+      ? {name:existing.name,email:existing.email,plan:existing.plan,role:'user'}
+      : profile && profile.email.toLowerCase()===normalized && profile.role!=='admin'
+        ? {...profile,role:'user'}
+        : {name:'Campeón',email,plan:'Campeón',role:'user'};
+    this.persistUser(user);
+    this.upsertUserRecord(user);
     this.setNotice('Inicio de sesión confirmado.');
+    return 'user';
   }
 
   subscribe(method:'Tarjeta'|'QR', amount=49):void {
-    const u:DemoUser=this.user??{name:'Campeón',email:'usuario@formaciondecampeones.com',plan:'Campeón'};
+    const u:AppUser=this.user??{name:'Campeón',email:'usuario@formaciondecampeones.com',plan:'Campeón',role:'user'};
     u.plan='Campeón en Ascenso';
     this.persistUser(u);
+    if(u.role!=='admin') this.upsertUserRecord(u);
     const record:PaymentRecord={
       id:'PAY-'+Date.now().toString().slice(-8),
       date:new Date().toISOString(),
       amount,
       method,
-      concept:'Membresía Campeón en Ascenso'
+      concept:'Membresía Campeón en Ascenso',
+      email:u.email
     };
     localStorage.setItem(this.paymentsKey,JSON.stringify([record,...this.payments]));
     this.setNotice('Compra confirmada. Tu membresía Campeón en Ascenso está activa.');
+  }
+
+  setUserPlan(email:string,plan:'Campeón'|'Campeón en Ascenso'):void {
+    const all=this.users;
+    const index=all.findIndex(x=>x.email.toLowerCase()===email.toLowerCase());
+    if(index>=0){
+      all[index]={...all[index],plan};
+      localStorage.setItem(this.usersKey,JSON.stringify(all));
+    }
+    const current=this.user;
+    if(current && current.role!=='admin' && current.email.toLowerCase()===email.toLowerCase()){
+      current.plan=plan;
+      this.persistUser(current);
+    }
   }
 
   isSaved(type:SavedContentType,id:string):boolean {
@@ -114,20 +164,41 @@ export class SessionService {
     this.setNotice('Sesión cerrada correctamente.');
   }
 
-  private get profile():DemoUser|null {
+  private get profile():AppUser|null {
     const raw=localStorage.getItem(this.profileKey);
     if(!raw) return null;
-    try { return JSON.parse(raw) as DemoUser; } catch { return null; }
+    try { return JSON.parse(raw) as AppUser; } catch { return null; }
   }
 
-  private persistUser(user:DemoUser):void {
+  private persistUser(user:AppUser):void {
     const raw=JSON.stringify(user);
     localStorage.setItem(this.key,raw);
-    localStorage.setItem(this.profileKey,raw);
+    if(user.role!=='admin') localStorage.setItem(this.profileKey,raw);
   }
 
-  purchaseTicket():void {
+  private upsertUserRecord(user:AppUser):void {
+    const all=this.users;
+    const index=all.findIndex(x=>x.email.toLowerCase()===user.email.toLowerCase());
+    if(index>=0){
+      all[index]={...all[index],name:user.name,plan:user.plan,role:'user'};
+    } else {
+      all.unshift({...user,role:'user',createdAt:new Date().toISOString()});
+    }
+    localStorage.setItem(this.usersKey,JSON.stringify(all));
+  }
+
+  purchaseTicket(amount=80,concept='Entrada - El Poder de la Disciplina'):void {
     localStorage.setItem(this.ticket,'confirmed');
+    const current=this.user;
+    const record:PaymentRecord={
+      id:'TCK-'+Date.now().toString().slice(-8),
+      date:new Date().toISOString(),
+      amount,
+      method:'QR',
+      concept,
+      email:current?.email
+    };
+    localStorage.setItem(this.paymentsKey,JSON.stringify([record,...this.payments]));
     this.setNotice('Compra confirmada. Tu entrada ha sido registrada.');
   }
 

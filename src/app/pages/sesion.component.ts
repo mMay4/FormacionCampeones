@@ -108,7 +108,11 @@ export class SesionComponent implements OnInit {
       this.msg = 'Ingresa correo y contraseña.';
       return;
     }
-    this.s.login(this.email);
-    this.r.navigate(['/' + this.returnTo]);
+    const result=this.s.login(this.email,this.password);
+    if(result==='error'){
+      this.msg='Correo o contraseña incorrectos.';
+      return;
+    }
+    this.r.navigate([result==='admin' ? '/admin' : '/' + this.returnTo]);
   }
 }

@@ -1,0 +1,176 @@
+/* Eventos: composición inspirada en la primera referencia.
+   Estilos exclusivos de esta página; no modifican el CSS global. */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.events-page {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px clamp(24px, 7.5vw, 88px) 55px;
+}
+
+.event-feature {
+  padding: 28px clamp(24px, 3.8vw, 44px) 24px;
+  background: var(--blue, #000066);
+  color: #fff;
+  border-radius: 0;
+}
+
+.event-feature-image {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(390px, 35vw, 465px);
+  height: auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-color: #061430;
+}
+
+.event-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(0, 0, 70, .87) 0%,
+    rgba(0, 0, 102, .78) 39%,
+    rgba(0, 0, 102, .65) 58%,
+    rgba(0, 25, 86, .34) 82%,
+    rgba(0, 44, 90, .22) 100%);
+}
+
+.event-feature-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 670px;
+  padding: 36px 30px;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.event-feature-copy small {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--yellow, #f4b400);
+  color: var(--blue, #000066);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.event-feature-copy h1 {
+  max-width: 11.7ch;
+  margin: 16px 0 18px;
+  color: #91d51e;
+  font-size: clamp(36px, 4.15vw, 57px);
+  font-weight: 750;
+  line-height: 1.13;
+  letter-spacing: -.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .32);
+}
+
+.event-feature-copy p {
+  margin: 0;
+  max-width: 620px;
+  color: #fff !important;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.55;
+  font-weight: 400;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+}
+
+.event-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 26px 0 28px;
+  color: #a0df44;
+  text-align: center;
+  font-size: clamp(13px, 1.25vw, 16px);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.event-meta span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-meta b { font-weight: 750; }
+
+.event-feature > .primary {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+  margin: 0 auto;
+  padding: 12px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--orange, #f7931a) !important;
+  color: var(--blue, #000066) !important;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.event-feature > .primary:hover,
+.event-feature > .primary:focus-visible {
+  background: var(--yellow, #f4b400) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+}
+
+.past-title {
+  margin: 28px 0 20px;
+  font-size: clamp(18px, 1.7vw, 23px);
+}
+
+@media (max-width: 1024px) {
+  .events-page { padding: 36px 36px 45px; }
+  .event-feature { padding: 24px; }
+  .event-feature-copy { max-width: 610px; padding: 30px 24px; }
+  .event-feature-image { min-height: 370px; }
+}
+
+@media (max-width: 768px) {
+  .events-page { padding: 26px 20px 38px; }
+  .event-feature { padding: 16px; border-radius: 16px; }
+  .event-feature-image { min-height: 360px; border-radius: 18px; }
+  .event-feature-copy { max-width: 100%; padding: 26px 20px; }
+  .event-gradient {
+    background: linear-gradient(90deg, rgba(0, 0, 65, .91), rgba(0, 0, 83, .72) 75%, rgba(0, 30, 80, .58));
+  }
+  .event-feature-copy h1 { font-size: clamp(32px, 6vw, 44px); }
+  .event-meta { gap: 10px; padding: 20px 0; }
+}
+
+@media (max-width: 600px) {
+  .events-page { padding: 20px 12px 32px; }
+  .event-feature { padding: 12px; }
+  .event-feature-image { min-height: 340px; border-radius: 14px; }
+  .event-feature-copy { padding: 28px 16px; }
+  .event-feature-copy small { font-size: 12px; }
+  .event-feature-copy h1 { max-width: 100%; font-size: clamp(29px, 8vw, 39px); }
+  .event-feature-copy p { font-size: 14px; line-height: 1.6; }
+  .event-meta { grid-template-columns: 1fr; text-align: left; padding: 18px 8px; gap: 8px; }
+  .event-feature > .primary { width: 100%; min-height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-feature > .primary { transition: none; }
+  .event-feature > .primary:hover { transform: none; }
+}

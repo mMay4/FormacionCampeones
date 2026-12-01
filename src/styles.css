@@ -4616,3 +4616,124 @@ app-root {
     transform: none;
   }
 }
+
+/* =========================================================
+   PIE DE PÁGINA RESPONSIVO — FORMACIÓN DE CAMPEONES
+   Ajustes exclusivos para tablet vertical y celular.
+========================================================= */
+@media (max-width: 768px) {
+  .app-frame > .site-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 18px 14px;
+    padding: 26px clamp(16px, 5vw, 30px) 16px;
+    align-items: start;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .site-footer > .footer-logo {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .site-footer > .footer-logo > img {
+    display: block;
+    width: clamp(150px, 40vw, 196px);
+    height: auto;
+    max-height: 72px;
+    object-fit: contain;
+    object-position: center;
+    filter: none;
+    margin: 0 auto;
+  }
+
+  .site-footer > div {
+    min-width: 0;
+    width: 100%;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .site-footer > div > b {
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .site-footer > .footer-social-block {
+    grid-column: 1 / -1;
+    gap: 10px;
+  }
+
+  .site-footer .socials {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .site-footer .socials a {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-color: #fff;
+    background: transparent !important;
+    color: #fff !important;
+  }
+
+  .site-footer .socials a .fa-brands {
+    font-size: 20px;
+    color: #fff !important;
+  }
+
+  .site-footer .socials a:hover,
+  .site-footer .socials a:focus-visible {
+    background: rgba(255, 255, 255, .15) !important;
+  }
+
+  .site-footer .footer-pill {
+    box-sizing: border-box;
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 18px;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer > small {
+    grid-column: 1 / -1;
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, .24);
+    padding-top: 14px;
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 379px) {
+  .app-frame > .site-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px 14px 14px;
+  }
+
+  .site-footer .socials {
+    gap: 6px;
+  }
+}
